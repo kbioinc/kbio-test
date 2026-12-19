@@ -10132,11 +10132,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 {
 const $=i=>document.getElementById(i);
 // เก็บเฉพาะลายนิ้วมือ (SHA-256) ของรหัสแอป หน้านี้จึงเปิดได้แค่แอปจริง และไม่เปิดเผยลิงก์
-const APP_HASH='8ee6ecf7901845d13d5ed2e86a10da798b54a2792b0ef00d1fe9b2ad307ea10d',KEY='kbio_app_id';
+const APP_HASH='8ee6ecf7901845d13d5ed2e86a10da798b54a2792b0ef00d1fe9b2ad307ea10d',KEY='kbio_app_id',TOK='kbio_token';
 const APP_ORIGIN=/^https:\/\/[\w-]+-script\.googleusercontent\.com$/;
 const idOf=s=>(String(s).match(/AKfy[\w-]+/)||[''])[0];
 async function valid(id){if(!id)return false;const d=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id)));return[...d].map(x=>x.toString(16).padStart(2,'0')).join('')===APP_HASH}
-const get=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return''}},put=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
+const get=(k=KEY)=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(v,k=KEY)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 function start(id){const d=new URLSearchParams(location.search).get('d')||'';$('setup').hidden=true;$('app').hidden=false;
   $('app').src='https://script.google.com/macros/s/'+id+'/exec'+(/^[\w-]{1,60}$/.test(d)?'?d='+d:'')}
 $('app').allow='clipboard-write';
@@ -10146,8 +10146,10 @@ $('go').onclick=async()=>{const id=idOf($('url').value);if(await valid(id)){put(
 let app=null;
 const reply=m=>{if(app)app.w.postMessage({kbioShell:1,...m},app.o)};
 addEventListener('message',e=>{const m=e.data;if(!APP_ORIGIN.test(e.origin)||!m||m.kbioApp!==1||$('app').hidden)return;
-  if(m.type==='hello'){app={w:e.source,o:e.origin};reply({type:'ready'});return}
+  if(m.type==='hello'){app={w:e.source,o:e.origin};reply({type:'ready',token:get(TOK)});return}
   if(!app||e.source!==app.w)return;
+  if(m.type==='token')put(/^[\w=-]+\.[\w=-]+$/.test(m.token)&&m.token.length<600?m.token:'',TOK);
+  if(m.type==='forget'&&m.token===get(TOK))put('',TOK);
   if(m.type==='scan')scan(m.mode==='PO'?'PO':'RM',String(m.rowId||''));
   if(m.type==='pdf')openSheet(m)});
 
