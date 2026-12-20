@@ -14,7 +14,7 @@ input{font:inherit;width:100%;min-height:54px;border:1.5px solid #94a3b8;border-
 #cam{position:fixed;inset:0;z-index:9;background:#000}#cam video{width:100%;height:100%;object-fit:cover}
 #cam .f{position:absolute;left:50%;top:46%;width:min(70vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #fff;border-radius:28px;box-shadow:0 0 0 2000px #0008}
 #cam p{position:absolute;top:calc(18px + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:19px;padding:0 16px}
-#cam button{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));width:auto;background:#fff;color:#0f172a}
+#cam button{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));width:auto;background:#fff;color:#0f172a}#cam #swap{bottom:calc(88px + env(safe-area-inset-bottom));background:#0f172a;color:#fff;border:2px solid #fff}
 #sheet{position:fixed;inset:0;z-index:8;background:#0f172a99;display:flex;align-items:flex-end;justify-content:center}
 #sheet>div{background:#fff;width:100%;max-width:520px;max-height:94%;overflow:auto;border-radius:26px 26px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
 @media(min-width:700px){#sheet{align-items:center}#sheet>div{border-radius:26px}}
@@ -31,7 +31,7 @@ ol{margin:12px 0 0;padding:12px 16px 12px 40px;background:#f0fdf4;border-radius:
 <button id="act" type="button"></button><button id="sav" class="o" type="button">บันทึกไฟล์ลงเครื่อง</button><button id="cls" class="x" type="button">ปิด</button></div></div>
 <div id="stk" hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div><h2 id="pt"></h2><p id="pn" role="status"></p><p id="pp"></p><a id="pgo"></a><div id="pw" hidden>เครื่องพิมพ์ยังไม่ออก ให้แตะปุ่มเขียวอีกครั้ง ถ้ามีข้อความ Continue ให้แตะ Continue<button id="pnx" type="button">ใบนี้ออกแล้ว ไปใบถัดไป</button></div>
 <button id="ppv" class="o" type="button">ใบก่อนหน้าไม่ออก พิมพ์ซ้ำ</button><button id="pex" class="x" type="button">หยุดพิมพ์</button></div></div>
-<div id="cam" hidden role="dialog" aria-modal="true" aria-label="สแกน QR"><video playsinline muted autoplay></video><div class="f"></div><p id="hint"></p><button id="stop" type="button">ปิดกล้อง</button></div>
+<div id="cam" hidden role="dialog" aria-modal="true" aria-label="สแกน QR"><video playsinline muted autoplay></video><div class="f"></div><p id="hint"></p><button id="swap" type="button" hidden>ภาพไม่ชัด? สลับกล้อง</button><button id="stop" type="button">ปิดกล้อง</button></div>
 <script>(function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
 		module.exports = factory();
@@ -10178,12 +10178,30 @@ const CAM={NotAllowedError:'ยังไม่ได้อนุญาตกล�
 let stream=null,run=0;
 const v=$('cam').querySelector('video'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 function close(){run++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('cam').hidden=true}
+// Android หลายรุ่นมีกล้องหลังหลายตัว เบราว์เซอร์อาจเลือกเลนส์ที่โฟกัสใกล้ไม่ได้ ส่วน iPhone ใช้แบบเดิม ไม่ผ่านโค้ดชุดนี้
+const ANDROID=/Android/.test(navigator.userAgent),CAMKEY='kbioCamId';let swapping=false;
+const camOpen=id=>navigator.mediaDevices.getUserMedia({audio:false,video:Object.assign(id?{deviceId:{exact:id}}:{facingMode:{ideal:'environment'}},{width:{ideal:1280},height:{ideal:720}})});
+const camId=s=>(s.getVideoTracks()[0].getSettings()||{}).deviceId||'';
+const camBacks=async()=>(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId&&!/front|user|หน้า/i.test(d.label));
+async function camFocus(s){try{const t=s.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};if((c.focusMode||[]).includes('continuous'))await t.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}}
+// เปิดตัวที่ต้องการ ถ้าเปิดไม่ได้กลับไปตัวที่เบราว์เซอร์เลือกให้
+async function camTry(id){try{return await camOpen(id)}catch(e){if(!id||e.name==='NotAllowedError')throw e;put('',CAMKEY);return camOpen('')}}
+async function androidCam(){
+  const saved=get(CAMKEY);let s=await camTry(saved);
+  if(!saved)try{const main=(await camBacks()).find(d=>/camera2? 0\b/i.test(d.label));if(main&&main.deviceId!==camId(s)){s.getTracks().forEach(t=>t.stop());s=await camTry(main.deviceId)}}catch(e){if(s.getVideoTracks()[0].readyState!=='live')s=await camOpen('')}
+  return s}
+async function camShow(s){stream=s;v.srcObject=s;await v.play();if(ANDROID){camFocus(s);try{$('swap').hidden=(await camBacks()).length<2}catch(e){}}}
+$('swap').onclick=async()=>{if(swapping||!stream)return;swapping=true;const me=run;
+  try{const l=await camBacks(),i=l.findIndex(d=>d.deviceId===camId(stream)),n=(i+1)%l.length;stream.getTracks().forEach(t=>t.stop());
+    const s=await camTry(l[n].deviceId);if(me!==run){s.getTracks().forEach(t=>t.stop());return}
+    await camShow(s);const id=camId(s);put(id,CAMKEY);const k=l.findIndex(d=>d.deviceId===id);$('hint').textContent='กล้องตัวที่ '+(k+1)+' จาก '+l.length+' ใช้ตัวที่เห็นชัดใกล้ๆ ระบบจะจำไว้'
+  }catch(e){if(me===run)$('hint').textContent=CAM[e.name]||'สลับกล้องไม่สำเร็จ ปิดแล้วเปิดกล้องใหม่'}finally{swapping=false}};
 async function scan(mode,rowId){
-  close();const me=++run;$('cam').hidden=false;$('hint').textContent=mode==='PO'?'ส่อง QR บนใบสั่งซื้อให้อยู่ในกรอบ':'ส่อง QR วัตถุดิบให้อยู่ในกรอบ';
+  close();const me=++run;$('cam').hidden=false;$('swap').hidden=true;$('hint').textContent=mode==='PO'?'ส่อง QR บนใบสั่งซื้อให้อยู่ในกรอบ':'ส่อง QR วัตถุดิบให้อยู่ในกรอบ';
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('hint').textContent='เบราว์เซอร์นี้เปิดกล้องไม่ได้ ให้เปิดด้วย Chrome หรือ Safari';return}
-  try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+  try{const s=await(ANDROID?androidCam():camOpen(''));
     if(me!==run){s.getTracks().forEach(t=>t.stop());return}
-    stream=s;v.srcObject=s;await v.play();
+    await camShow(s);if(me!==run)return;
     const tick=()=>{if(me!==run)return;
       if(v.videoWidth){const a=Math.min(v.videoWidth,v.videoHeight),n=Math.min(720,a);cv.width=cv.height=n;
         cx.drawImage(v,(v.videoWidth-a)/2,(v.videoHeight-a)/2,a,a,0,0,n,n);
