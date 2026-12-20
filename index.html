@@ -18,6 +18,10 @@ input{font:inherit;width:100%;min-height:54px;border:1.5px solid #94a3b8;border-
 #sheet{position:fixed;inset:0;z-index:8;background:#0f172a99;display:flex;align-items:flex-end;justify-content:center}
 #sheet>div{background:#fff;width:100%;max-width:520px;max-height:94%;overflow:auto;border-radius:26px 26px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
 @media(min-width:700px){#sheet{align-items:center}#sheet>div{border-radius:26px}}
+#stk{position:fixed;inset:0;z-index:8;background:#f1f5f9;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+#stk>div{max-width:520px;margin:0 auto;background:#fff;border-radius:26px;padding:22px 20px}#stk #pn{font-size:60px;font-weight:700;line-height:1.1;color:#0f172a;text-align:center;margin:18px 0 4px}#stk #pp{text-align:center}
+#pgo{display:flex;align-items:center;justify-content:center;min-height:110px;margin-top:18px;border-radius:22px;background:#047857;color:#fff;font-weight:700;font-size:28px;text-decoration:none}#pgo:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#pw{background:#fef3c7;color:#78350f;border-radius:16px;padding:12px 16px;margin-top:12px}
 ol{margin:12px 0 0;padding:12px 16px 12px 40px;background:#f0fdf4;border-radius:16px}li{margin:4px 0}
 </style></head><body>
 <div id="setup" hidden><img src="data:image/png;base64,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" alt="K Bio"><h1>เปิดใช้ K BIO ERP บนเครื่องนี้</h1><p>ทำครั้งเดียว วางลิงก์แอปที่ได้จากผู้ดูแล แล้วกดเปิด</p>
@@ -25,6 +29,8 @@ ol{margin:12px 0 0;padding:12px 16px 12px 40px;background:#f0fdf4;border-radius:
 <iframe id="app" title="K BIO ERP" hidden></iframe>
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="st"><div><h2 id="st"></h2><p id="sn"></p><ol id="ios" hidden><li>กดปุ่มสีน้ำเงินด้านล่าง</li><li>กด <b>พิมพ์ (Print)</b> รูปเครื่องพิมพ์</li><li id="i3"></li><li id="i4"></li></ol><p id="sm" role="status"></p>
 <button id="act" type="button"></button><button id="sav" class="o" type="button">บันทึกไฟล์ลงเครื่อง</button><button id="cls" class="x" type="button">ปิด</button></div></div>
+<div id="stk" hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div><h2 id="pt"></h2><p id="pn" role="status"></p><p id="pp"></p><a id="pgo"></a><div id="pw" hidden>เครื่องพิมพ์ยังไม่ออก ให้แตะปุ่มเขียวอีกครั้ง ถ้ามีข้อความ Continue ให้แตะ Continue<button id="pnx" type="button">ใบนี้ออกแล้ว ไปใบถัดไป</button></div>
+<button id="ppv" class="o" type="button">ใบก่อนหน้าไม่ออก พิมพ์ซ้ำ</button><button id="pex" class="x" type="button">หยุดพิมพ์</button></div></div>
 <div id="cam" hidden role="dialog" aria-modal="true" aria-label="สแกน QR"><video playsinline muted autoplay></video><div class="f"></div><p id="hint"></p><button id="stop" type="button">ปิดกล้อง</button></div>
 <script>(function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
@@ -10146,12 +10152,27 @@ $('go').onclick=async()=>{const id=idOf($('url').value);if(await valid(id)){put(
 let app=null;
 const reply=m=>{if(app)app.w.postMessage({kbioShell:1,...m},app.o)};
 addEventListener('message',e=>{const m=e.data;if(!APP_ORIGIN.test(e.origin)||!m||m.kbioApp!==1||$('app').hidden)return;
-  if(m.type==='hello'){app={w:e.source,o:e.origin};reply({type:'ready',token:get(TOK)});return}
+  if(m.type==='hello'){app={w:e.source,o:e.origin};reply({type:'ready',token:get(TOK),features:['stickers']});return}
   if(!app||e.source!==app.w)return;
   if(m.type==='token')put(/^[\w=-]+\.[\w=-]+$/.test(m.token)&&m.token.length<600?m.token:'',TOK);
   if(m.type==='forget'&&m.token===get(TOK))put('',TOK);
   if(m.type==='scan')scan(m.mode==='PO'?'PO':'RM',String(m.rowId||''));
-  if(m.type==='pdf')openSheet(m)});
+  if(m.type==='pdf')openSheet(m);
+  if(m.type==='stickers')stickers(m)});
+
+// พิมพ์สติกเกอร์: ปุ่มอยู่ในหน้านี้ ให้ Chrome เห็นว่าเป็นการแตะของผู้ใช้โดยตรง เปิดได้เฉพาะแอปพิมพ์ตัวเดียว
+let jobs=[],ji=0,sent=new Set(),armed=false,hop=false,pt=0;
+function stickers(m){jobs=(Array.isArray(m.jobs)?m.jobs:[]).slice(0,500).map(j=>({id:String(j&&j.id),label:String(j&&j.label),url:String(j&&j.url)})).filter(j=>/^printing:\/\/receipt\.thermal\.printer\.service\?/.test(j.url));
+  sent=new Set();ji=0;if(!jobs.length){reply({type:'stickersDone',sent:[]});return}
+  $('pt').textContent='สติกเกอร์ '+String(m.title||'').slice(0,80);$('stk').hidden=false;job()}
+function job(){armed=hop=false;clearTimeout(pt);$('pw').hidden=true;$('ppv').hidden=!ji;
+  if(ji>=jobs.length){endStk();return}
+  const j=jobs[ji];$('pn').textContent='ใบที่ '+j.label;$('pp').textContent='พิมพ์ '+(ji+1)+' จาก '+jobs.length+' ใบที่เลือก';$('pgo').textContent='พิมพ์ใบที่ '+j.label;$('pgo').href=j.url}
+function endStk(){$('stk').hidden=true;reply({type:'stickersDone',sent:[...sent]});jobs=[]}
+function went(){if(!armed)return;armed=false;hop=true;clearTimeout(pt);sent.add(jobs[ji].id);ji++;setTimeout(job,400)}
+$('pgo').onclick=e=>{if(hop){e.preventDefault();return}armed=true;clearTimeout(pt);pt=setTimeout(()=>{if(armed)$('pw').hidden=false},2500)};
+addEventListener('blur',went);document.addEventListener('visibilitychange',()=>{if(document.hidden)went()});
+$('pnx').onclick=()=>{armed=true;went()};$('ppv').onclick=()=>{ji--;job()};$('pex').onclick=endStk;
 
 const CAM={NotAllowedError:'ยังไม่ได้อนุญาตกล้อง เปิดการตั้งค่าของเบราว์เซอร์ อนุญาตกล้อง แล้วลองใหม่',NotFoundError:'ไม่พบกล้องในเครื่องนี้',NotReadableError:'แอปอื่นกำลังใช้กล้องอยู่ ปิดแอปนั้นแล้วลองใหม่'};
 let stream=null,run=0;
