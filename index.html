@@ -10197,7 +10197,7 @@ $('swap').onclick=async()=>{if(swapping||!stream)return;swapping=true;const me=r
     await camShow(s);const id=camId(s);put(id,CAMKEY);const k=l.findIndex(d=>d.deviceId===id);$('hint').textContent='กล้องตัวที่ '+(k+1)+' จาก '+l.length+' ใช้ตัวที่เห็นชัดใกล้ๆ ระบบจะจำไว้'
   }catch(e){if(me===run)$('hint').textContent=CAM[e.name]||'สลับกล้องไม่สำเร็จ ปิดแล้วเปิดกล้องใหม่'}finally{swapping=false}};
 async function scan(mode,rowId){
-  close();const me=++run;$('cam').hidden=false;$('swap').hidden=true;$('hint').textContent=mode==='PO'?'ส่อง QR บนใบสั่งซื้อให้อยู่ในกรอบ':'ส่อง QR วัตถุดิบให้อยู่ในกรอบ';
+  close();const me=++run;$('cam').hidden=false;$('swap').hidden=true;$('hint').textContent=mode==='PO'?'ส่อง QR บนใบรับของหรือสติกเกอร์ล็อต':'ส่อง QR วัตถุดิบให้อยู่ในกรอบ';
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('hint').textContent='เบราว์เซอร์นี้เปิดกล้องไม่ได้ ให้เปิดด้วย Chrome หรือ Safari';return}
   try{const s=await(ANDROID?androidCam():camOpen(''));
     if(me!==run){s.getTracks().forEach(t=>t.stop());return}
