@@ -10167,7 +10167,7 @@ function stickers(m){jobs=(Array.isArray(m.jobs)?m.jobs:[]).slice(0,500).map(j=>
   $('pt').textContent='สติกเกอร์ '+String(m.title||'').slice(0,80);$('stk').hidden=false;job()}
 function job(){armed=hop=false;clearTimeout(pt);$('pw').hidden=true;$('ppv').hidden=!ji;
   if(ji>=jobs.length){endStk();return}
-  const j=jobs[ji];$('pn').textContent='ใบที่ '+j.label;$('pp').textContent='พิมพ์ '+(ji+1)+' จาก '+jobs.length+' ใบที่เลือก';$('pgo').textContent='พิมพ์ใบที่ '+j.label;$('pgo').href=j.url}
+  const j=jobs[ji];$('pn').textContent='ใบที่ '+j.label;$('pp').textContent=j.id+' · พิมพ์ '+(ji+1)+' จาก '+jobs.length+' ใบที่เลือก';$('pgo').textContent='พิมพ์ใบที่ '+j.label;$('pgo').href=j.url}
 function endStk(){$('stk').hidden=true;reply({type:'stickersDone',sent:[...sent]});jobs=[]}
 function went(){if(!armed)return;armed=false;hop=true;clearTimeout(pt);sent.add(jobs[ji].id);ji++;setTimeout(job,400)}
 $('pgo').onclick=e=>{if(hop){e.preventDefault();return}armed=true;clearTimeout(pt);pt=setTimeout(()=>{if(armed)$('pw').hidden=false},2500)};
